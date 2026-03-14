@@ -37,18 +37,46 @@ const NotesLayout = () => {
                 background: "var(--editor-bg)",
                 borderLeft: "1px solid var(--border)",
             }}>
-                {/* Reserved editor topbar (44px – empty for now, future toolbar) */}
+                {/* Reserved editor topbar */}
                 <div style={{
                     height: "44px",
                     minHeight: "44px",
                     display: "flex",
                     alignItems: "center",
+                    justifyContent: "flex-end",
                     paddingLeft: "16px",
                     paddingRight: "16px",
                     borderBottom: "1px solid var(--border)",
                     background: "var(--editor-bg)",
                     flexShrink: 0,
-                }} />
+                }}>
+                    <span
+                        style={{
+                            fontSize: "12.5px",
+                            fontWeight: 500,
+                            color: "var(--text-muted)",
+                            transition: "color 0.15s ease",
+                        }}
+                    >
+                        Created by&nbsp;
+                    </span>
+                    <a
+                        href="https://vatsalbharkhada.in"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                            fontSize: "12.5px",
+                            fontWeight: 500,
+                            color: "var(--accent)",
+                            textDecoration: "none",
+                            transition: "all 0.15s ease",
+                        }}
+                        onMouseEnter={(e) => e.target.style.textDecoration = "underline"}
+                        onMouseLeave={(e) => e.target.style.textDecoration = "none"}
+                    >
+                        Vatsal Bharkhada
+                    </a>
+                </div>
 
                 {/* Note content */}
                 {currentNote ? (
