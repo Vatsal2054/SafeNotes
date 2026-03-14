@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #2273f5;
+  --color-primary-dark: #065fe0;
+  --color-primary-light: #d6e5ff;
+  --color-primary-light-2: #c7d8f8;
+  --color-primary-translucent: #5395ff3f;
+  --color-primary-translucent-hover: #5395ff1f;
+
+  --color-secondary: #ebf5ff;
+  --color-tertiary: #ff6d02;
+  --color-green: #2eb26d;
+
+  --color-gradient-1: #7c56fb;
+  --color-gradient-2: #2252cc;
+
+  --color-background-dark: #141415;
+  --color-background-dark-light: #1d1d1f;
+  --color-background-dark-light-2: #2a2a2a;
+  --color-background-light: #ffffff;
+  --color-background-grey: #f1f1f1;
+  --color-background-grey-light: #f6f6f6;
+  --color-background-grey-translucent: #f7f7f7aa;
+  --color-background-grey-dark: #dddddd;
+  --color-background-red: #e9612c;
+  --color-background-red-translucent: #fcdee1;
+  --color-background-red-translucent-2: #fcdee177;
+
+  --color-font-white: #fbfcff;
+  --color-font-light: #d4d4d4;
+  --color-font-grey: #a1a1a1;
+  --color-font-dark-grey: #7a7a7a;
+  --color-font-dark: #333333;
+
+  --color-border-light: #e0e0e0;
+  --color-border-dark: #2f2f2f;
+  --color-border-primary: #1573ed;
+  --color-border-primary-dark: #003d7f;
+}
+
+*,
+*::before,
+*::after {
+  /* padding: 0; */
+  /* margin: 0; */
+  box-sizing: border-box;
+  font-family: "Inter Tight", sans-serif;
+  /* letter-spacing: -.5px; */
+}
+
+.glossary_highlight {
+  background: linear-gradient(120deg, #a8edea 0%, #fed6e3 100%);
+  padding: 2px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-bottom: 2px solid transparent;
+}
+
+.glossary_highlight:hover {
+  background: linear-gradient(120deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-bottom-color: #667eea;
+}
