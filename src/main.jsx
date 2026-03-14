@@ -4,7 +4,6 @@ import App from './App.jsx'
 import { AuthProvider } from './context/AuthContextProvider.jsx'
 import { Toaster } from 'react-hot-toast'
 import { NotesProvider } from './context/NoteContextProvider.jsx'
-import { GlossaryProvider } from './context/GlossaryProvider.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -12,27 +11,24 @@ createRoot(document.getElementById('root')).render(
       position="top-center"
       reverseOrder={false}
       gutter={8}
-      containerStyle={{}}
-      containerClassName=""
       toastOptions={{
         duration: 4000,
         style: {
-          background: '#fff',
-          color: '#333',
+          background: 'var(--bubble-bg)',
+          color: 'var(--text-primary)',
           padding: '14px',
-          fontFamily: 'DM Sans',
+          fontFamily: 'Inter, sans-serif',
+          fontSize: '14px',
           marginTop: '10px',
           borderRadius: '32px',
           boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-          border: '1px solid #e5e7eb',
+          border: '1px solid var(--border)',
         },
       }}
     />
     <AuthProvider>
       <NotesProvider>
-        <GlossaryProvider>
-          <App />
-        </GlossaryProvider>
+        <App />
       </NotesProvider>
     </AuthProvider>
   </StrictMode>,

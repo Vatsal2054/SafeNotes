@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useNotes } from "../../context/NoteContext";
-import { LogOut, Plus } from "lucide-react";
+import { FileText } from "lucide-react";
 import NotesSidebar from "./NotesSidebar";
 import NoteEditor from "./NoteEditor";
 
@@ -18,39 +18,70 @@ const NotesLayout = () => {
     const currentNote = notes.find((n) => n.id === selectedNoteId);
 
     return (
-        <div className="h-screen max-w-screen bg-white flex flex-col overflow-hidden">
-            {/* Header */}
-            <header className="bg-white border-b border-gray-200 px-6 py-4">
-                <div className="flex items-center justify-between">
-                    <h1 className="text-2xl font-bold text-gray-900">SmartNote</h1>
-                    <button
-                        onClick={logout}
-                        className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
-                    >
-                        <LogOut size={16} />
-                        Logout
-                    </button>
-                </div>
-            </header>
+        <div style={{
+            display: "flex",
+            flexDirection: "row",
+            height: "100vh",
+            width: "100vw",
+            overflow: "hidden",
+            background: "var(--bg)",
+        }}>
+            <NotesSidebar />
 
-            {/* Main Content */}
-            <div className="flex-1 flex overflow-hidden max-w-screen">
-                <NotesSidebar />
-                <div className="flex flex-col !w-[80%] overflow-hidden">
-                    {currentNote ? (
-                        <NoteEditor note={currentNote} />
-                    ) : (
-                        <div className="flex-1 flex items-center justify-center bg-gray-50">
-                            <div className="text-center">
-                                <div className="w-16 h-16 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center">
-                                    <Plus size={24} className="text-gray-400" />
-                                </div>
-                                <p className="text-gray-500 text-lg font-medium">Select or create a note to get started</p>
-                                <p className="text-gray-400 text-sm mt-1">Your notes will appear here</p>
-                            </div>
+            {/* Editor column */}
+            <div style={{
+                flex: 1,
+                display: "flex",
+                flexDirection: "column",
+                overflow: "hidden",
+                background: "var(--editor-bg)",
+                borderLeft: "1px solid var(--border)",
+            }}>
+                {/* Reserved editor topbar (44px – empty for now, future toolbar) */}
+                <div style={{
+                    height: "44px",
+                    minHeight: "44px",
+                    display: "flex",
+                    alignItems: "center",
+                    paddingLeft: "16px",
+                    paddingRight: "16px",
+                    borderBottom: "1px solid var(--border)",
+                    background: "var(--editor-bg)",
+                    flexShrink: 0,
+                }} />
+
+                {/* Note content */}
+                {currentNote ? (
+                    <NoteEditor note={currentNote} />
+                ) : (
+                    <div style={{
+                        flex: 1,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexDirection: "column",
+                        gap: "12px",
+                        background: "var(--editor-bg)",
+                    }}>
+                        <div style={{
+                            width: "48px",
+                            height: "48px",
+                            borderRadius: "12px",
+                            background: "var(--surface3)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                        }}>
+                            <FileText size={22} style={{ color: "var(--text-muted)" }} />
                         </div>
-                    )}
-                </div>
+                        <p style={{ color: "var(--text-secondary)", fontSize: "14px", fontWeight: 500, margin: 0 }}>
+                            Select or create a note
+                        </p>
+                        <p style={{ color: "var(--text-muted)", fontSize: "12.5px", margin: 0 }}>
+                            Your notes will appear here
+                        </p>
+                    </div>
+                )}
             </div>
         </div>
     );

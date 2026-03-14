@@ -3,13 +3,11 @@ import { createContext, useContext } from "react";
 export const NotesContext = createContext({
     notes: [],
     selectedNoteId: null,
-    createNote: () => {},
-    updateNote: () => {},
-    deleteNote: () => {},
-    pinNote: () => {},
-    encryptNote: () => {},
-    decryptNote: () => {},
-    selectNote: () => {},
+    createNote: () => { },
+    updateNote: () => { },
+    deleteNote: () => { },
+    pinNote: () => { },
+    selectNote: () => { },
 });
 
 export const useNotes = () => {

@@ -1,16 +1,13 @@
-import { Pin, Plus, Trash2 } from "lucide-react";
+import { Pin, Plus, Trash2, Sun, Moon, LogOut } from "lucide-react";
 import { useNotes } from "../../context/NoteContext";
+import { useAuth } from "../../context/AuthContext";
+import useDarkMode from "../../helpers/useDarkMode";
 import toast from "react-hot-toast";
 
 const NotesSidebar = () => {
-    const {
-        notes,
-        selectedNoteId,
-        selectNote,
-        createNote,
-        deleteNote,
-        pinNote,
-    } = useNotes();
+    const { notes, selectedNoteId, selectNote, createNote, deleteNote, pinNote } = useNotes();
+    const { logout } = useAuth();
+    const [isDark, toggleDark] = useDarkMode();
 
     const sortedNotes = [...notes].sort((a, b) => {
         if (a.pinned && !b.pinned) return -1;
@@ -18,137 +15,303 @@ const NotesSidebar = () => {
         return new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt);
     });
 
+    const pinnedNotes = sortedNotes.filter((n) => n.pinned);
+    const unpinnedNotes = sortedNotes.filter((n) => !n.pinned);
+
     const formatDate = (dateString) => {
         const date = new Date(dateString);
         const now = new Date();
         const diffInHours = (now - date) / (1000 * 60 * 60);
-
-        if (diffInHours < 24) {
-            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        } else if (diffInHours < 24 * 7) {
-            return date.toLocaleDateString([], { weekday: 'short' });
-        } else {
-            return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
-        }
+        if (diffInHours < 1) return "Just now";
+        if (diffInHours < 24) return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        if (diffInHours < 24 * 7) return date.toLocaleDateString([], { weekday: "short" });
+        return date.toLocaleDateString([], { month: "short", day: "numeric" });
     };
 
     const getPreview = (content) => {
-        const div = document.createElement('div');
+        const div = document.createElement("div");
         div.innerHTML = content;
-        const text = div.textContent || div.innerText || '';
-        return text.length > 50 ? text.substring(0, 50) + '...' : text;
+        const text = div.textContent || div.innerText || "";
+        return text.length > 60 ? text.substring(0, 60) + "…" : text;
     };
 
     const handleDeleteNote = (noteId) => {
-        toast((t) => (
-            <div className="flex flex-col space-y-4 min-w-70">
-                <div>
-                    <p className="font-medium text-gray-900">Delete this note?</p>
-                    <p className="text-sm text-gray-500">This action cannot be undone.</p>
+        toast(
+            (t) => (
+                <div style={{ display: "flex", flexDirection: "column", gap: "10px", minWidth: "220px" }}>
+                    <div>
+                        <p style={{ fontWeight: 600, margin: 0, fontSize: "13.5px", color: "var(--text-primary)" }}>Delete this note?</p>
+                        <p style={{ fontSize: "12px", color: "var(--text-muted)", margin: "3px 0 0" }}>This cannot be undone.</p>
+                    </div>
+                    <div style={{ display: "flex", gap: "8px" }}>
+                        <button
+                            onClick={() => { deleteNote(noteId); toast.dismiss(t.id); }}
+                            style={{
+                                padding: "5px 14px",
+                                background: "#eb5757",
+                                color: "#fff",
+                                border: "none",
+                                borderRadius: "6px",
+                                fontSize: "12px",
+                                fontWeight: 600,
+                                cursor: "pointer",
+                            }}
+                        >Delete</button>
+                        <button
+                            onClick={() => toast.dismiss(t.id)}
+                            style={{
+                                padding: "5px 14px",
+                                background: "var(--surface3)",
+                                color: "var(--text-secondary)",
+                                border: "1px solid var(--border)",
+                                borderRadius: "6px",
+                                fontSize: "12px",
+                                fontWeight: 500,
+                                cursor: "pointer",
+                            }}
+                        >Cancel</button>
+                    </div>
                 </div>
-                <div className="flex gap-3">
-                    <button
-                        onClick={() => {
-                            deleteNote(noteId);
-                            toast.dismiss(t.id);
-                        }}
-                        className="px-3 py-2 bg-red-600 text-white text-sm font-medium rounded-2xl hover:bg-red-700 focus:outline-none"
-                    >
-                        Delete
-                    </button>
-                    <button
-                        onClick={() => toast.dismiss(t.id)}
-                        className="px-3 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-medium rounded-2xl hover:bg-gray-50 focus:outline-none"
-                    >
-                        Cancel
-                    </button>
-                </div>
-            </div>
-        ), {
-            duration: Infinity,
-        });
+            ),
+            {
+                duration: Infinity,
+                style: {
+                    borderRadius: '16px',
+                    padding: '12px',
+                }
+            }
+        );
     };
 
-    return (
-        <div className="min-w-80 bg-gray-50 border-r border-gray-200 flex flex-col h-full">
-            {/* Sidebar Header */}
-            <div className="p-4 border-b border-gray-200 bg-white">
-                <button
-                    onClick={createNote}
-                    className="w-full flex items-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
-                >
-                    <Plus size={18} />
-                    New Note
-                </button>
-            </div>
+    const iconBtnStyle = {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: "26px",
+        height: "26px",
+        borderRadius: "5px",
+        border: "none",
+        background: "transparent",
+        cursor: "pointer",
+        color: "var(--text-muted)",
+        transition: "background 0.12s, color 0.12s",
+        flexShrink: 0,
+    };
 
-            {/* Notes List */}
-            <div className="flex-1 overflow-y-auto">
-                {sortedNotes.length === 0 ? (
-                    <div className="p-4 text-center text-gray-500">
-                        <p>No notes yet</p>
-                        <p className="text-sm">Create your first note to get started</p>
+    const NoteItem = ({ note }) => {
+        const isActive = note.id === selectedNoteId;
+        return (
+            <div
+                onClick={() => selectNote(note.id)}
+                className="note-item group"
+                style={{
+                    position: "relative",
+                    padding: "8px 10px",
+                    borderRadius: "6px",
+                    cursor: "pointer",
+                    background: isActive ? "var(--note-selected-bg)" : "transparent",
+                    marginBottom: "2px",
+                    transition: "background 0.1s",
+                }}
+                onMouseEnter={(e) => {
+                    if (!isActive) e.currentTarget.style.background = "var(--surface3)";
+                }}
+                onMouseLeave={(e) => {
+                    if (!isActive) e.currentTarget.style.background = "transparent";
+                }}
+            >
+                {/* Row 1: title + date */}
+                <div style={{ display: "flex", alignItems: "center", gap: "4px", justifyContent: "space-between" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0, flex: 1 }}>
+                        {note.pinned && <Pin size={12} style={{ color: "var(--accent)", flexShrink: 0 }} />}
+                        {note.encrypted && <span style={{ fontSize: "11px", lineHeight: 1 }}>🔒</span>}
+                        <span style={{
+                            fontSize: "14px",
+                            fontWeight: isActive ? 600 : 500,
+                            color: "var(--text-primary)",
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                        }}>
+                            {note.title || "Untitled"}
+                        </span>
                     </div>
-                ) : (
-                    <div className="p-2">
-                        {sortedNotes.map((note) => (
-                            <div
-                                key={note.id}
-                                onClick={() => selectNote(note.id)}
-                                className={`group relative p-3 mb-2 rounded-lg cursor-pointer transition-all hover:shadow-sm ${note.id === selectedNoteId
-                                    ? 'bg-blue-50 border border-blue-200'
-                                    : 'bg-white border border-transparent hover:border-gray-200'
-                                    }`}
-                            >
-                                <div className="flex items-start justify-between">
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex items-center gap-1 mb-1">
-                                            {note.pinned && <Pin size={12} className="text-blue-600" />}
-                                            {note.encrypted && <span className="text-xs">🔒</span>}
-                                            <h3 className={`text-sm font-medium text-gray-900 truncate ${note.pinned ? 'font-semibold' : ''
-                                                }`}>
-                                                {note.title || 'Untitled'}
-                                            </h3>
-                                        </div>
-                                        <p className="text-xs text-gray-500 line-clamp-2">
-                                            {getPreview(note.content)}
-                                        </p>
-                                        <p className="text-xs text-gray-400 mt-1">
-                                            {formatDate(note.updatedAt || note.createdAt)}
-                                        </p>
-                                    </div>
+                    {/* Action icons — visible on hover */}
+                    <div className="note-actions" style={{ display: "flex", gap: "2px", opacity: 0, transition: "opacity 0.1s" }}>
+                        <button
+                            onClick={(e) => { e.stopPropagation(); pinNote(note.id); }}
+                            title={note.pinned ? "Unpin" : "Pin"}
+                            style={{
+                                ...iconBtnStyle,
+                                width: "20px",
+                                height: "20px",
+                                color: note.pinned ? "var(--accent)" : "var(--text-muted)",
+                            }}
+                            onMouseEnter={(e) => e.currentTarget.style.background = "var(--surface2)"}
+                            onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
+                        >
+                            <Pin size={11} />
+                        </button>
+                        <button
+                            onClick={(e) => { e.stopPropagation(); handleDeleteNote(note.id); }}
+                            title="Delete"
+                            style={{ ...iconBtnStyle, width: "20px", height: "20px" }}
+                            onMouseEnter={(e) => { e.currentTarget.style.background = "var(--danger-bg)"; e.currentTarget.style.color = "var(--danger)"; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--text-muted)"; }}
+                        >
+                            <Trash2 size={11} />
+                        </button>
+                    </div>
+                </div>
 
-                                    {/* Action Buttons */}
-                                    <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                pinNote(note.id);
-                                            }}
-                                            className={`p-1 rounded hover:bg-gray-100 ${note.pinned ? 'text-blue-600' : 'text-gray-400'
-                                                }`}
-                                            title={note.pinned ? 'Unpin' : 'Pin'}
-                                        >
-                                            <Pin size={12} />
-                                        </button>
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleDeleteNote(note.id);
-                                            }}
-                                            className="p-1 rounded hover:bg-red-100 text-gray-400 hover:text-red-600"
-                                            title="Delete"
-                                        >
-                                            <Trash2 size={12} />
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
+                {/* Row 2: preview + date */}
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "4px" }}>
+                    <span style={{
+                        fontSize: "12.5px",
+                        color: "var(--text-muted)",
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        flex: 1,
+                    }}>
+                        {getPreview(note.content) || "No content"}
+                    </span>
+                    <span style={{ fontSize: "11.5px", color: "var(--text-muted)", flexShrink: 0, marginLeft: "6px" }}>
+                        {formatDate(note.updatedAt || note.createdAt)}
+                    </span>
+                </div>
             </div>
+        );
+    };
+
+    const SectionLabel = ({ label }) => (
+        <div style={{
+            fontSize: "11px",
+            fontWeight: 600,
+            letterSpacing: "0.07em",
+            textTransform: "uppercase",
+            color: "var(--text-muted)",
+            padding: "12px 10px 4px",
+        }}>
+            {label}
         </div>
+    );
+
+    return (
+        <>
+            {/* Hover effect styles injected via style tag */}
+            <style>{`
+                .note-item:hover .note-actions { opacity: 1 !important; }
+            `}</style>
+
+            <div style={{
+                width: "260px",
+                minWidth: "260px",
+                display: "flex",
+                flexDirection: "column",
+                height: "100vh",
+                background: "var(--surface)",
+                overflow: "hidden",
+            }}>
+                {/* ── Sidebar top: app name + controls ─────────── */}
+                <div style={{
+                    height: "44px",
+                    minHeight: "44px",
+                    display: "flex",
+                    alignItems: "center",
+                    paddingLeft: "16px",
+                    paddingRight: "10px",
+                    gap: "6px",
+                    borderBottom: "1px solid var(--border)",
+                    flexShrink: 0,
+                }}>
+                    <span style={{
+                        fontSize: "20px",
+                        fontWeight: 700,
+                        color: "var(--text-primary)",
+                        letterSpacing: "-0.01em",
+                        flex: 1,
+                    }}>
+                        SafeNotes
+                    </span>
+
+                    {/* Dark mode toggle */}
+                    <button
+                        onClick={toggleDark}
+                        title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                        style={iconBtnStyle}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = "var(--surface3)"; e.currentTarget.style.color = "var(--text-primary)"; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--text-muted)"; }}
+                    >
+                        {isDark ? <Sun size={14} /> : <Moon size={14} />}
+                    </button>
+
+                    {/* Logout */}
+                    <button
+                        onClick={logout}
+                        title="Logout"
+                        style={iconBtnStyle}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = "var(--danger-bg)"; e.currentTarget.style.color = "var(--danger)"; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "var(--text-muted)"; }}
+                    >
+                        <LogOut size={14} />
+                    </button>
+                </div>
+
+                {/* ── New Note button ──────────────────────────── */}
+                <div style={{ padding: "14px 12px 8px" }}>
+                    <button
+                        onClick={createNote}
+                        style={{
+                            width: "100%",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            padding: "8px 12px",
+                            background: "var(--accent)",
+                            color: "#fff",
+                            border: "none",
+                            borderRadius: "7px",
+                            fontSize: "13.5px",
+                            fontWeight: 600,
+                            cursor: "pointer",
+                            transition: "opacity 0.15s",
+                        }}
+                        onMouseEnter={(e) => e.currentTarget.style.opacity = "0.88"}
+                        onMouseLeave={(e) => e.currentTarget.style.opacity = "1"}
+                    >
+                        <Plus size={14} />
+                        New Note
+                    </button>
+                </div>
+
+                {/* ── Notes list ───────────────────────────────── */}
+                <div style={{ flex: 1, overflowY: "auto", padding: "0 8px 16px" }}>
+                    {sortedNotes.length === 0 ? (
+                        <div style={{
+                            padding: "32px 16px",
+                            textAlign: "center",
+                            color: "var(--text-muted)",
+                            fontSize: "13.5px",
+                        }}>
+                            <p style={{ margin: 0 }}>No notes yet</p>
+                            <p style={{ margin: "6px 0 0", fontSize: "12.5px" }}>Create your first note</p>
+                        </div>
+                    ) : (
+                        <>
+                            {pinnedNotes.length > 0 && (
+                                <>
+                                    <SectionLabel label="Pinned" />
+                                    {pinnedNotes.map((note) => <NoteItem key={note.id} note={note} />)}
+                                    {unpinnedNotes.length > 0 && <SectionLabel label="Notes" />}
+                                </>
+                            )}
+                            {unpinnedNotes.map((note) => <NoteItem key={note.id} note={note} />)}
+                        </>
+                    )}
+                </div>
+            </div>
+        </>
     );
 };
 
